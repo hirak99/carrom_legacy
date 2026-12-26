@@ -1,8 +1,12 @@
 # Carrom
 
+**[▶ Play in browser](https://hirak99.github.io/carrom_legacy/)**
+
+**Desktop only.** This version preserves the original keyboard and mouse controls. It doesn’t support touch controls on phones or tablets.
+
 I wrote this carrom game in 2001 using Visual C++ 6.0 and MFC, under the name *Arnab’s Factory*. About 25 years later, I used an AI coding assistant to port it to JavaScript and HTML Canvas. The idea was to play the old game again, right down to the yellow striker and the way you flick the mouse to take a shot.
 
-**To play**, download or clone this repository, then open `index.html` in a desktop browser. You’ll need a mouse and keyboard. No installation, server or internet connection is required.
+**To play offline**, download or clone this repository, then open `index.html` in a desktop browser. No installation or server is required.
 
 ![Carrom in Firefox, with the pieces arranged for the opening break](docs/carrom.png)
 
