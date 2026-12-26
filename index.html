@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrom — Arnab’s Factory</title>
+<link rel="icon" href="res/Carrom.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><img src="res/Carrom.ico" width="16" height="16" alt="">Carrom</header>
+  <nav>
+    <button id="start">Start… F2</button><button id="pause">Pause F3</button>
+    <button id="track" aria-pressed="false">Track T</button><button id="replay">Replay R</button>
+    <button id="sound" aria-pressed="true">Sound</button><button id="fps" aria-pressed="false">Frame rate</button>
+    <button id="full">Full screen</button><button id="help">Help</button>
+  </nav>
+  <canvas width="640" height="480" aria-label="Carrom board. Press Help for keyboard and mouse controls."></canvas>
+  <footer><span id="turn"></span><span id="status"></span></footer>
+  <div class="hint">Hold <b>S</b> + move mouse to place, <b>A</b> to aim, <b>D</b> + pull down and flick up to strike.<br>
+  Or press <b>T</b> to preview, hold <b>V</b> + move up/down for power, then press <b>Space</b>.</div>
+  <dialog id="setup">
+    <header>Start game</header>
+    <form method="dialog">
+      <p>Standard · Four local players</p>
+      <label>White <input value="Player 1" maxlength="20"></label>
+      <label>Black <input value="Player 2" maxlength="20"></label>
+      <label>White <input value="Player 3" maxlength="20"></label>
+      <label>Black <input value="Player 4" maxlength="20"></label>
+      <p><button value="start">Start</button> <button value="cancel">Cancel</button></p>
+    </form>
+  </dialog>
+  <dialog id="guide">
+    <header>Carrom · Controls</header>
+    <form method="dialog">
+      <p>Click the board for continuous mouse movement. Esc releases the pointer. You can also play without capturing it.</p>
+      <p>Hold a key while moving the mouse:</p>
+      <dl>
+        <dt>S</dt><dd>Move the yellow striker along the baseline.</dd>
+        <dt>A</dt><dd>Move across the arrow to turn it.</dd>
+        <dt>D</dt><dd>Pull down, then flick up past the arrow tip. Release D to cancel before striking.</dd>
+        <dt>V</dt><dd>With tracking on, move up for more power or down for less. Space shoots.</dd>
+        <dt>R</dt><dd>Before the break, move sideways to rotate the rack. Afterward, press R to replay.</dd>
+        <dt>Q / W</dt><dd>Move the first / second piece returned after a fine.</dd>
+      </dl>
+      <p><b>1–9, 0</b> progressively reduce sensitivity. <b>Backspace</b> restores it.<br>
+      <b>T</b> tracking · <b>Z</b> skip · <b>, / .</b> slower / faster playback (⅛–1×)<br>
+      <b>F2</b> new game · <b>F3</b> pause · <b>Alt+Enter</b> full screen</p>
+      <p>Pocket your colour or red to keep playing. Otherwise the board rotates to the next player. Pocketing the striker returns pieces as a fine.</p>
+      <p>Original game © Arnab Bose, September 2001 · Arnab’s Factory</p>
+      <button>OK</button>
+    </form>
+  </dialog>
+</main>
+<script src="board.js"></script>
+<script src="game.js"></script>
+<script src="renderer.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
