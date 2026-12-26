@@ -1,35 +1,64 @@
-# Carrom — browser port
+# Carrom
 
-Open **index.html** in a modern desktop browser. No server, build step or network connection needed. The board starts ready for a break. Use **F2** to change names or restart.
+I wrote this carrom game in 2001 using Visual C++ 6.0 and MFC. About 25 years later, I used an AI coding assistant to port it to JavaScript and HTML Canvas. The idea was to play the old game again, right down to the yellow striker and the way you flick the mouse to take a shot.
 
-## First shot
+**To play**, download or clone this repository, then open `index.html` in a desktop browser. You’ll need a mouse and keyboard. No installation, server or internet connection is required.
 
-Press **T** to see the predicted paths. Hold **S** and move the mouse to position the yellow striker. Hold **A** and move sideways to aim up the board. Hold **V** and move up to increase power. Press **Space** to play exactly the tracked shot.
+![Carrom in Firefox, with the pieces arranged for the opening break](docs/carrom.png)
 
-For the original flick control, hold **D**, move down to draw back, then flick up past the tip of the arrow. The speed comes from the last five mouse samples within 100 ms. Release D before crossing the tip to cancel. This works without tracking.
+## Take your first shot
 
-Click the board for continuous relative mouse movement (Esc releases it). Without capture, lift the control key to reposition the mouse. **Help** lists all controls.
+1. Press **T** to see where the pieces will go.
+2. Hold **S** and move the mouse to position the striker along the baseline.
+3. Hold **A** and move sideways to aim at the centre of the rack.
+4. Hold **V** and move up to increase power or down to reduce it.
+5. Press **Space** to take the shot. Press **R** afterward to watch it again.
 
-| Key | Action |
+For the original **flick control**, hold **D**, pull the mouse down, then flick it up past the tip of the arrow. The speed of that last movement determines the force of the shot. Release **D** before crossing the tip to cancel. You can play this way with tracking off.
+
+Click the board to capture the mouse so you don’t run out of space at the edge of the window. **Esc** releases it.
+
+## Playing with friends
+
+Four players share one computer. Players 1 and 3 play white, and players 2 and 4 play black. Pocket your colour or the red piece to keep your turn. Otherwise the board rotates 90° for the next player. Pocketing the striker costs you a piece if you have one to return, or two if you also pocketed your own colour and have enough to return.
+
+The original Windows setup dialog offered computer opponents and a two-player option, but neither was connected to the game logic. The port keeps the four-player rules as written. There’s no automatic winner or end screen. Press **F2** to start over or change player names.
+
+| Other controls | Action |
 | --- | --- |
-| R | Hold and move horizontally to rotate the opening rack. After the break, replay the last shot or restart the current one. |
-| Z | Skip to end of shot or replay |
-| Comma / period | Halve / double replay speed, from ⅛× to 1×; also changes current playback |
-| Q / W | Hold and move the first / second piece returned after a fine |
-| 1–9, 0 | Successively finer mouse sensitivity; Backspace resets |
-| F2 / F3 | Start game / pause or resume |
-| Alt+Enter | Toggle full screen |
+| **R** before the break | Hold and move sideways to rotate the rack |
+| **R** during a shot | Restart playback from the beginning |
+| **,** / **.** | Halve or double replay speed, from ⅛× to 1× |
+| **Z** | Skip to the end of a shot or replay |
+| **Q** / **W** + mouse | Move the first or second piece returned after a fine |
+| **1** through **9**, then **0** | Progressively reduce mouse sensitivity |
+| **Backspace** | Reset mouse sensitivity |
+| **F3** | Pause or resume |
+| **Alt+Enter** | Toggle full screen |
 
-## What was ported
+## How the physics works
 
-- `board.js` follows `Board.cpp`: 400-unit board, 20 pieces, constant deceleration, restitution 0.95, one-pixel maximum steps and rollback with step halving near contact. `Shot` keeps the initial state, impact checkpoints and final state. Tracking and replay use the same simulation, independent of display frame rate.
-- `game.js` follows `Game.cpp` and `CRule1`. Four human seats alternate white and black. Pocket your colour or red to keep the turn; otherwise the board rotates 90°. A pocketed striker returns a piece if available, or two when you also pocket your colour. Red is returned first if pocketed with the striker.
-- `renderer.js` draws the original 640×480 play area in Canvas. `main.js` replaces the Windows event loop, cursor recentering and timer. The icon and collision WAV are from the original `res/` directory. The browser plays at most one impact sound per animation frame.
+The game computes the whole shot **before the first frame plays**. That’s why you can see the paths of all 20 pieces before you strike, then watch the same collisions in slow motion.
 
-The original setup dialog advertised two-player and computer modes, but its selections were not wired into the game. This port implements the actual four-seat loop, not those placeholders. The original rules have no automatic winner or match end; use F2 to reset. The browser adds a turn indicator, help, a sensitivity reset and optional pointer capture. Canvas rasterization, mouse sampling and floating-point rounding can differ from the Windows version.
+The simulation chooses a time step small enough that the fastest piece moves at most one pixel. When it detects an overlap, it backs up and halves the step to narrow down the instant of contact. It then resolves the collision and saves a checkpoint. Between checkpoints, pieces coast to a stop under constant friction.
 
-## Tests
+The original [derivation in PHYSICS.TXT](original/PHYSICS.TXT) explains how two pieces exchange momentum along the line joining their centres. The port keeps the original masses, friction values and coefficient of restitution (0.95). Floating-point rounding and mouse sampling can differ from the Windows version.
 
-With a recent Node.js, run `node --test test.cjs`. Node is not required to play.
+## Explore the source
+
+The [original Windows project](original/) sits alongside the browser version. The Visual C++ workspace is [Carrom.dsw](original/Carrom.dsw). The browser still uses the original [icon](res/Carrom.ico) and [collision sound](res/Collide.wav).
+
+| Component | Visual C++ | Browser |
+| --- | --- | --- |
+| Physics, checkpoints and trajectories | [Board.cpp](original/Board.cpp) | [board.js](board.js) |
+| Turns, fines and aiming | [Game.cpp](original/Game.cpp) | [game.js](game.js) |
+| Board drawing | [Board.cpp](original/Board.cpp) | [renderer.js](renderer.js) |
+| Mouse, keyboard and playback | [MainFrm.cpp](original/MainFrm.cpp) | [main.js](main.js) |
+
+To run the [regression tests](test.cjs) with a recent version of Node.js:
+
+```sh
+node --test test.cjs
+```
 
 Original game © Arnab Bose, September 2001 — Arnab’s Factory.
