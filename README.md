@@ -1,6 +1,6 @@
 # Carrom
 
-I wrote this carrom game in 2001 using Visual C++ 6.0 and MFC. About 25 years later, I used an AI coding assistant to port it to JavaScript and HTML Canvas. The idea was to play the old game again, right down to the yellow striker and the way you flick the mouse to take a shot.
+I wrote this carrom game in 2001 using Visual C++ 6.0 and MFC, under the name *Arnab’s Factory*. About 25 years later, I used an AI coding assistant to port it to JavaScript and HTML Canvas. The idea was to play the old game again, right down to the yellow striker and the way you flick the mouse to take a shot.
 
 **To play**, download or clone this repository, then open `index.html` in a desktop browser. You’ll need a mouse and keyboard. No installation, server or internet connection is required.
 
@@ -61,4 +61,8 @@ To run the [regression tests](test.cjs) with a recent version of Node.js:
 node --test test.cjs
 ```
 
-Original game © Arnab Bose, September 2001 — Arnab’s Factory.
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+© 2001–2026 Arnab Bose.
