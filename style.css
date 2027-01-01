@@ -20,3 +20,35 @@ main:fullscreen { display: flex; flex-direction: column; align-items: center; ju
 main:fullscreen canvas { width: min(100vw, calc((100vh - 85px) * 4 / 3)); }
 main:fullscreen header:not(dialog header), main:fullscreen .hint { display: none; }
 main:fullscreen footer { color: white; }
+kbd { font: inherit; }
+#controls, .touch-help { display: none; }
+
+/* Touch layout: main.js adds this class when the primary pointer is a finger. */
+.touch body { min-height: 100dvh; overscroll-behavior: none; }
+.touch main { box-sizing: border-box; width: 100%; max-width: 640px; }
+.touch main > header, .touch .hint, .touch .desktop-help, .touch kbd,
+.touch #replay, .touch #fps, .touch #full { display: none; }
+.touch .touch-help { display: block; }
+.touch-help dt { float: none; }
+.touch-help dd { margin-left: 12px; }
+.touch button { min-height: 36px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.touch button:disabled { color: gray; }
+.touch canvas { width: min(100%, max(240px, calc(100dvh - 222px))); aspect-ratio: 1; margin: auto; }
+.touch canvas, #place, #power { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.touch #controls { display: grid; gap: 5px; align-content: start; }
+#place { padding: 12px; text-align: center; background: #c8c832; border: 2px inset #eee; cursor: ew-resize; }
+.row { display: flex; align-items: center; gap: 5px; }
+.row label { margin: 0 0 0 4px; }
+.row button { flex: 1 1 0; }
+#power { flex: 1; min-width: 0; height: 36px; margin: 0; }
+#powerValue { width: 4ch; text-align: right; }
+#controls #action { flex-grow: 1.7; }
+#controls #fine { flex: none; }
+#controls #shoot { flex-grow: 1.7; min-height: 44px; font-weight: bold; }
+.touch dialog { box-sizing: border-box; max-height: 94dvh; overflow: auto; }
+.touch dialog input { font-size: 16px; min-width: 0; } /* Smaller text makes iOS zoom in. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .touch main { display: grid; max-width: none; grid-template: auto auto 1fr / auto 1fr; column-gap: 6px; }
+  .touch canvas { grid-area: 1 / 1 / 4 / 2; width: min(calc(100dvh - 12px), 55vw); margin: 0; }
+  .touch nav, .touch footer, .touch #controls { grid-column: 2; }
+}

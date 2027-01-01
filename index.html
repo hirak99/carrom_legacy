@@ -11,13 +11,25 @@
 <main>
   <header><img src="res/Carrom.ico" width="16" height="16" alt="">Carrom</header>
   <nav>
-    <button id="start">Start… F2</button><button id="pause">Pause F3</button>
-    <button id="track" aria-pressed="false">Track T</button><button id="replay">Replay R</button>
+    <button id="start">Start… <kbd>F2</kbd></button><button id="pause">Pause <kbd>F3</kbd></button>
+    <button id="track" aria-pressed="false">Track <kbd>T</kbd></button><button id="replay">Replay R</button>
     <button id="sound" aria-pressed="true">Sound</button><button id="fps" aria-pressed="false">Frame rate</button>
     <button id="full">Full screen</button><button id="help">Help</button>
   </nav>
   <canvas width="640" height="480" aria-label="Carrom board. Press Help for keyboard and mouse controls."></canvas>
   <footer><span id="turn"></span><span id="status"></span></footer>
+  <section id="controls" aria-label="Touch controls">
+    <div id="place">◀ Slide to place striker ▶</div>
+    <div class="row">
+      <label for="power">Power</label><input id="power" type="range" min="50" max="1000">
+      <output id="powerValue" for="power"></output>
+      <button id="fine" aria-pressed="false">Fine</button>
+    </div>
+    <div class="row">
+      <button id="action">Rotate rack</button><button id="skip">Skip</button>
+      <button id="rate" aria-label="Playback speed">1×</button><button id="shoot">Shoot</button>
+    </div>
+  </section>
   <div class="hint">Hold <b>S</b> + move mouse to place, <b>A</b> to aim, <b>D</b> + pull down and flick up to strike.<br>
   Or press <b>T</b> to preview, hold <b>V</b> + move up/down for power, then press <b>Space</b>.</div>
   <dialog id="setup">
@@ -34,6 +46,17 @@
   <dialog id="guide">
     <header>Carrom · Controls</header>
     <form method="dialog">
+      <div class="touch-help">
+      <dl>
+        <dt>Place</dt><dd>Slide along the strip below the board, or drag the yellow striker.</dd>
+        <dt>Aim</dt><dd>Drag anywhere else on the board, across the arrow.</dd>
+        <dt>Fine</dt><dd>Slows every drag for small adjustments.</dd>
+        <dt>Rotate rack</dt><dd>Before the break: tap, drag sideways on the board, then tap again to aim.</dd>
+        <dt>Returned piece</dt><dd>After a fine, drag the returned piece to move it.</dd>
+        <dt>Speed</dt><dd>Tap 1× to slow playback down, to ⅛×.</dd>
+      </dl>
+      </div>
+      <div class="desktop-help">
       <p>Click the board for continuous mouse movement. Esc releases the pointer. You can also play without capturing it.</p>
       <p>Hold a key while moving the mouse:</p>
       <dl>
@@ -47,6 +70,7 @@
       <p><b>1–9, 0</b> progressively reduce sensitivity. <b>Backspace</b> restores it.<br>
       <b>T</b> tracking · <b>Z</b> skip · <b>, / .</b> slower / faster playback (⅛–1×)<br>
       <b>F2</b> new game · <b>F3</b> pause · <b>Alt+Enter</b> full screen</p>
+      </div>
       <p>Pocket your colour or red to keep playing. Otherwise the board rotates to the next player. Pocketing the striker returns pieces as a fine.</p>
       <p>Original game © Arnab Bose, September 2001 · Arnab’s Factory</p>
       <button>OK</button>

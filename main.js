@@ -4,10 +4,13 @@ const byId = id => document.getElementById(id);
 const canvas = ctx.canvas;
 const setup = byId('setup'), guide = byId('guide');
 const keys = new Set();
+// Add ?touch to the URL to try the phone layout with a mouse.
+const touch = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
 const sounds = Array.from({length: 6}, () => new Audio('res/Collide.wav'));
 let soundIndex = 0, sound = true;
 let game = new Game(), names = playerNames();
-let tracking = false, paused = false, sensitivity = .5, replayRate = 1;
+let drag = null, rackMode = false, fine = false;
+let tracking = touch, paused = false, sensitivity = .5, replayRate = 1;
 let playback = null, preview = null, message = '', changedAt = 0, dirty = true;
 let showFPS = false, frames = 0, lastCount = 0, lastTime = 0, fps = 0;
 
@@ -28,6 +31,7 @@ function pressed(id, on) {
 
 function resetInput() {
   keys.clear();
+  drag = null;
   game.resetStroke();
   dirty = true;
 }
@@ -37,7 +41,7 @@ function pause(on) {
   resetInput();
   if (on) document.exitPointerLock?.();
   if (playback) playback.tick = performance.now();
-  byId('pause').textContent = paused ? 'Resume F3' : 'Pause F3';
+  byId('pause').firstChild.data = paused ? 'Resume ' : 'Pause ';
 }
 
 function openDialog(dialog) {
@@ -50,6 +54,7 @@ function openDialog(dialog) {
       names = playerNames();
       playback = null;
       sensitivity = .5;
+      rackMode = false;
       invalidate();
       pause(false);
     } else pause(wasPaused);
@@ -66,6 +71,7 @@ function play(shot, replay, rate) {
 function shoot() {
   try {
     play(game.generateShot(), false, 1);
+    rackMode = false;
   } catch (error) {
     message = error.message;
     dirty = true;
@@ -76,6 +82,12 @@ function replay() {
   if (paused) return;
   if (playback) play(playback.shot, playback.replay, replayRate);
   else if (game.lastShot) play(game.lastShot, true, replayRate);
+}
+
+function setRate(rate) {
+  replayRate = rate;
+  if (playback) playback.rate = rate;
+  dirty = true;
 }
 
 function finishPlayback() {
@@ -124,12 +136,105 @@ function frame(now) {
   const pegs = playback ? playback.shot.at(playback.time) : game.pegs;
   draw(pegs, playback ? null : game, preview, showFPS ? `Frame: ${frames}, Rate: ${fps}` : '');
   byId('turn').textContent = `${names[game.player]} · ${game.color}`;
+  if (touch) return updateTouch();
   let state = game.lastShot ? 'Aim' : 'Break';
   if (game.spotted.length) state += game.spotted.length === 1 ? ' · Return: Q' : ' · Returns: Q/W';
   if (tracking) state += ` · Power ${Math.round(game.speed)}`;
   if (playback) state = playback.replay ? 'Replay' : 'Playing';
   state += ` · ${playback ? playback.rate : replayRate}× ${playback ? '' : 'replay'}`;
   byId('status').textContent = paused ? 'Paused' : message || state;
+}
+
+function updateTouch() {
+  const breaking = !playback && !game.lastShot;
+  let state = breaking ? 'Break' : 'Aim';
+  if (rackMode) state = 'Drag sideways to rotate';
+  else if (!playback && game.spotted.length) state += ' · Drag returned piece to move';
+  if (playback) state = playback.replay ? 'Replay' : 'Playing';
+  byId('status').textContent = paused ? 'Paused · Tap board to resume' : message || state;
+  byId('action').textContent = playback ? 'Restart' : breaking ? 'Rotate rack' : 'Replay';
+  pressed('action', rackMode);
+  byId('rate').textContent = {1: '1×', .5: '½×', .25: '¼×', .125: '⅛×'}[playback ? playback.rate : replayRate];
+  byId('power').value = game.speed;
+  byId('powerValue').textContent = Math.round(game.speed);
+  byId('action').disabled = paused;
+  byId('skip').disabled = paused || !playback;
+  byId('shoot').disabled = byId('power').disabled = paused || !!playback;
+}
+
+function setupTouch() {
+  document.documentElement.classList.add('touch');
+  pressed('track', tracking);
+  snap = x => x;
+  // Show only the 400-pixel board, at the screen's own resolution.
+  new ResizeObserver(() => {
+    const size = Math.round(canvas.clientWidth * devicePixelRatio);
+    if (!size) return;
+    canvas.width = canvas.height = size;
+    const scale = size / 400;
+    ctx.setTransform(scale, 0, 0, scale, -100 * scale, -40 * scale);
+    dirty = true;
+  }).observe(canvas);
+
+  const place = byId('place');
+  function grab(e) {
+    if (e.currentTarget === place) return 'striker';
+    if (rackMode) return 'rack';
+    const box = canvas.getBoundingClientRect(), scale = 400 / box.width;
+    const x = (e.clientX - box.left) * scale, y = (e.clientY - box.top) * scale;
+    const distance = p => Math.hypot(p.x - x, p.y - y);
+    const piece = [...game.spotted].sort((p, q) => distance(p) - distance(q))[0];
+    if (piece && distance(piece) < 22) return piece;
+    return distance(game.pegs[STRIKER]) < 20 ? 'striker' : 'aim';
+  }
+  function down(e) {
+    if (paused && e.currentTarget === canvas) return pause(false);
+    if (paused || playback || drag) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag = {id: e.pointerId, target: grab(e), x: e.clientX, y: e.clientY};
+  }
+  function move(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const slow = fine ? .2 : 1, scale = slow * 400 / canvas.clientWidth;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dx && !dy) return;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    // Pieces follow the finger; angles turn a quarter or half degree per pixel.
+    if (drag.target === 'striker') moveStriker(game.pegs[STRIKER], dx * scale, 0);
+    else if (drag.target === 'rack') arrange(game.pegs, game.rackAngle += radians(dx * slow / 2));
+    else if (drag.target === 'aim') game.aim(dx * slow / 4, dy * slow / 4);
+    else moveSpotted(drag.target, dx * scale, dy * scale);
+    invalidate();
+  }
+  function up(e) {
+    if (drag?.id === e.pointerId) drag = null;
+  }
+  for (const element of [canvas, place]) {
+    element.addEventListener('pointerdown', down);
+    element.addEventListener('pointermove', move);
+    element.addEventListener('pointerup', up);
+    element.addEventListener('pointercancel', up);
+    element.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  byId('power').oninput = e => {
+    game.speed = Number(e.target.value);
+    invalidate();
+  };
+  byId('fine').onclick = () => pressed('fine', fine = !fine);
+  byId('shoot').onclick = () => { if (!paused && !playback) shoot(); };
+  byId('skip').onclick = () => { if (!paused && playback) finishPlayback(); };
+  byId('rate').onclick = () => {
+    const rate = playback ? playback.rate : replayRate;
+    setRate(rate > .125 ? rate / 2 : 1);
+  };
+  byId('action').onclick = () => {
+    if (playback || game.lastShot) return replay();
+    rackMode = !rackMode;
+    drag = null;
+    dirty = true;
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 }
 
 byId('start').onclick = () => openDialog(setup);
@@ -155,7 +260,7 @@ byId('full').onclick = async () => {
   }
 };
 canvas.onclick = () => {
-  if (!paused && !document.pointerLockElement) canvas.requestPointerLock?.()?.catch(() => {});
+  if (!touch && !paused && !document.pointerLockElement) canvas.requestPointerLock?.()?.catch(() => {});
 };
 window.addEventListener('blur', () => pause(true));
 document.addEventListener('pointerlockchange', resetInput);
@@ -183,9 +288,7 @@ window.addEventListener('keydown', e => {
     case 'KeyZ': if (playback) finishPlayback(); break;
     case 'KeyR': replay(); break;
     case 'Comma': case 'Period':
-      replayRate = clamp(replayRate * (key === 'Comma' ? .5 : 2), .125, 1);
-      if (playback) playback.rate = replayRate;
-      dirty = true;
+      setRate(clamp(replayRate * (key === 'Comma' ? .5 : 2), .125, 1));
       break;
     case 'Backspace': sensitivity = .5; break;
     default:
@@ -208,4 +311,5 @@ window.addEventListener('mousemove', e => {
   else return;
   invalidate();
 });
+if (touch) setupTouch();
 requestAnimationFrame(frame);

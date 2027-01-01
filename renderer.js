@@ -2,18 +2,19 @@
 
 const ctx = document.querySelector('canvas').getContext('2d');
 const colors = {black: '#202020', white: '#fff', red: '#f00', striker: '#ff0'};
+let snap = Math.trunc; // The touch layout draws at sub-pixel positions instead.
 
 function line(x, y, u, v, color = '#000') {
   ctx.strokeStyle = color;
   ctx.beginPath();
-  ctx.moveTo(Math.trunc(x) + .5, Math.trunc(y) + .5);
-  ctx.lineTo(Math.trunc(u) + .5, Math.trunc(v) + .5);
+  ctx.moveTo(snap(x) + .5, snap(y) + .5);
+  ctx.lineTo(snap(u) + .5, snap(v) + .5);
   ctx.stroke();
 }
 
 function circle(x, y, r, fill) {
   ctx.beginPath();
-  ctx.arc(Math.trunc(x), Math.trunc(y), r - .5, 0, 2 * Math.PI);
+  ctx.arc(snap(x), snap(y), r - .5, 0, 2 * Math.PI);
   if (fill) {
     ctx.fillStyle = fill;
     ctx.fill();
@@ -32,12 +33,12 @@ function bevel(start, light, dark) {
 
 function arrow(p, game) {
   const {angle, pull} = game;
-  const x = Math.trunc(p.x), y = Math.trunc(p.y);
-  const u = x + Math.trunc(63 * Math.cos(angle)), v = y + Math.trunc(63 * Math.sin(angle));
-  const a = x + Math.trunc((63 - pull) * Math.cos(angle));
-  const b = y + Math.trunc((63 - pull) * Math.sin(angle));
+  const x = snap(p.x), y = snap(p.y);
+  const u = x + snap(63 * Math.cos(angle)), v = y + snap(63 * Math.sin(angle));
+  const a = x + snap((63 - pull) * Math.cos(angle));
+  const b = y + snap((63 - pull) * Math.sin(angle));
   for (const theta of [angle - .1, angle + .1]) {
-    const i = x + Math.trunc(58 * Math.cos(theta)), j = y + Math.trunc(58 * Math.sin(theta));
+    const i = x + snap(58 * Math.cos(theta)), j = y + snap(58 * Math.sin(theta));
     line(i + a - u, j + b - v, a, b, '#dcdcdc');
     line(i, j, u, v, '#dcdcff');
   }
